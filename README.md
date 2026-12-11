@@ -4,34 +4,48 @@ Bluetooth pairing setup and example sketches for connecting a Sony PlayStation 4
 
 ## Overview
 
-To pair a PS4 controller reliably with an ESP32 over Bluetooth, the **Master MAC Address** stored inside the controller must match the Bluetooth MAC address used by `PS4.begin("...")` on the ESP32.
+To pair a PS4 controller reliably with an ESP32 over Bluetooth, the **Master MAC Address** stored inside the controller must match the Bluetooth MAC address passed to `PS4.begin("...")` in your ESP32 code.
 
 ## Requirements
 
 ### Hardware
 - ESP32 development board
 - Sony PS4 (DualShock 4) controller
-- USB data cable (for connecting the controller to PC)
+- USB data cable (to connect the controller to your PC)
 
 ### Software & Libraries
-- [Arduino IDE](https://www.arduino.cc/en/software)
-- **SixaxisPairTool** (Windows utility to update the controller's Master MAC Address)
-- **arduino-esp32** board package (v2.x recommended for compatibility)
-- **PS4_Controller_Host** (`PS4Controller.h`) library
+- **Arduino IDE:** [Download Arduino IDE](https://www.arduino.cc/en/software)
+- **ESP32 Board Package (`arduino-esp32`):** [GitHub Repository](https://github.com/espressif/arduino-esp32)
+  - Boards Manager URL: `https://espressif.github.io/arduino-esp32/package_esp32_index.json` *(v2.x recommended for library compatibility)*
+- **PS4 Controller Library (`PS4_Controller_Host`):** [GitHub Repository](https://github.com/pablomarquez76/PS4_Controller_Host) *(based on [PS4-esp32](https://github.com/aed3/PS4-esp32))*
+- **SixaxisPairTool (Windows):** [Download SixaxisPairTool](https://sixaxispairtool.en.lo4d.com/windows)
 
 ## Files in This Repository
 
 - `Get_MAC_Address.ino`: Reads and prints the ESP32 board's Bluetooth MAC address to the Serial Monitor (`115200` baud).
 - `ps4-config-esp.ino`: Minimal pairing test sketch that turns the controller's LED bar **green** upon a successful connection.
-- `PS4_Control_Example.ino`: Full example reading face buttons, shoulder buttons, joysticks (`LStick`, `RStick`), and triggers (`L2`, `R2`).
+- `PS4_Control_Example.ino`: Full example reading buttons, joysticks (`LStick`, `RStick`), and triggers (`L2`, `R2`).
 
-## Setup & Usage
+## Setup & Configuration Steps
 
-1. **Get the MAC Address:**
-   Upload `Get_MAC_Address.ino` to your ESP32, open the Serial Monitor at `115200` baud, and copy the printed Bluetooth MAC address (e.g., `ec:e3:34:19:b2:3c`).
-2. **Configure the PS4 Controller:**
-   Connect the PS4 controller to your PC using a USB data cable, open **SixaxisPairTool**, paste the MAC address into **Change Master**, and click **Update**. Disconnect the cable afterward.
-3. **Test Pairing:**
-   Open `ps4-config-esp.ino` (or `PS4_Control_Example.ino`), make sure `PS4.begin("...")` has the exact same MAC address, and upload it to your ESP32.
-4. **Connect:**
-   Open the Serial Monitor (`115200` baud), press the **PS** button on the controller, and wait a couple of seconds. When paired, the light bar turns green and inputs appear in the Serial Monitor.
+### 1. Install ESP32 & PS4 Library in Arduino IDE
+1. Open **File -> Preferences** and paste the Boards Manager URL above into **Additional Boards Manager URLs**.
+2. Go to **Tools -> Board -> Boards Manager**, search for `esp32` by Espressif Systems, and install it (version `2.x` is recommended).
+3. Download [PS4_Controller_Host](https://github.com/pablomarquez76/PS4_Controller_Host) as a `.zip` file (**Code -> Download ZIP**), then install it via **Sketch -> Include Library -> Add .ZIP Library**.
+
+### 2. Get Your ESP32 Bluetooth MAC Address
+1. Open `Get_MAC_Address.ino` and upload it to your ESP32.
+2. Open the Serial Monitor at `115200` baud (press the `EN` button on the board if needed).
+3. Copy the printed MAC address (e.g., `ec:e3:34:19:b2:3c`).
+
+### 3. Write the MAC Address to the PS4 Controller
+1. Install and open **SixaxisPairTool** on your PC.
+2. Connect the PS4 controller to your PC using a **USB data cable** (not a charge-only cable).
+3. Paste your ESP32 MAC address into the **Change Master** field and click **Update**.
+4. Verify **Current Master** updated to the new address, then disconnect the USB cable.
+
+### 4. Upload Code & Pair
+1. Open `ps4-config-esp.ino` (or `PS4_Control_Example.ino`).
+2. Replace the address inside `PS4.begin("ec:e3:34:19:b2:3c")` with your MAC address.
+3. Upload the sketch to the ESP32 and open the Serial Monitor (`115200` baud).
+4. Press the **PS** button on the controller. Once paired, the LED bar turns **green** and the Serial Monitor prints `"Success: Controller Paired!"`.
