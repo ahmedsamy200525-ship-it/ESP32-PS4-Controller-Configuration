@@ -1,24 +1,25 @@
 #include <PS4Controller.h>
 
+bool wasConnected = false;
+
 void setup() {
   Serial.begin(115200);
-  
-  // Replace the MAC address below with your controller's paired address
-  if (!PS4.begin("ec:e3:34:19:b2:3c")) {
-    Serial.println("Bluetooth Initialization Failed!");
-  }
-  
-  Serial.println("Ready! Press the PS Button on your controller...");
+  // Replace with your ESP32 Bluetooth MAC address
+  PS4.begin("ec:e3:34:19:b2:3c");
+  Serial.println("Ready. Press the PS button to connect...");
 }
 
 void loop() {
-  if (PS4.isConnected()) {
-    Serial.println("Success: Controller Paired!");
-    
-    // Optional: Turn the controller LED to Green upon connection
-    PS4.setLed(0, 255, 0);
-    PS4.send();
+  bool connected = PS4.isConnected();
 
-    delay(2000); // Slow down the serial output
+  if (connected && !wasConnected) {
+    wasConnected = true;
+    Serial.println("Success: Controller Paired!");
+    PS4.setLed(0, 255, 0); // Green LED on connect
+    PS4.send();
+  } else if (!connected && wasConnected) {
+    wasConnected = false;
+    Serial.println("Warning: Controller Disconnected!");
+    // Failsafe: add motor stop logic here if used in a robot
   }
 }
