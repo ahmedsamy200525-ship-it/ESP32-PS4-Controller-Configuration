@@ -1,11 +1,13 @@
 #include <PS4Controller.h>
 
+// Replace with your ESP32 Bluetooth MAC address
+#define CONTROLLER_MAC "ec:e3:34:19:b2:3c"
+
 bool wasConnected = false;
 
 void setup() {
   Serial.begin(115200);
-  // Replace with your ESP32 Bluetooth MAC address
-  PS4.begin("ec:e3:34:19:b2:3c");
+  PS4.begin(CONTROLLER_MAC);
   Serial.println("Ready. Press the PS button to connect...");
 }
 
